@@ -28,6 +28,14 @@
       </template>
     </div>
 
+    <!-- 种群普查：历史样区复查定位入口 -->
+    <div v-if="meta.key === 'population_census'" class="link-nav">
+      <span class="link-nav-label">历史样区：</span>
+      <RouterLink to="/resurvey-locate" class="link-tag" data-testid="resurvey-entry">
+        从旧普查结果定位栖息地复查（复查定位）
+      </RouterLink>
+    </div>
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -160,7 +168,7 @@ const {
   createValues, createWarnings, expandedRow, currentRole, canCreate, crossRefs,
   stats, statusSummary, getRowRefs, toggleRowRefs, getAvailableActions,
   isWarnAction, isActionDisabled, onFieldChange, resetFilters, exportRows,
-  openCreate, submitCreate, runAction,
+  openCreate, submitCreate, runAction, reload,
 } = useWorkbench(() => props.moduleKey)
 </script>
 

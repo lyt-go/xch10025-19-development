@@ -1,11 +1,13 @@
 """种群普查领域服务：L2链终点+L5链中间节点(栖息地→种群普查→数据分析)。
 跨模块约束：普查区域→habitat_survey(调查区域)，目标物种→species_register(物种名称)。
+历史样区分片（北片/南片）的执行普查需先取得现场凭据，实际接领人唯一。
 """
 from __future__ import annotations
 
 from typing import Any
 
 from app.services.base import BaseModuleService
+from app.services.resurvey import check_census_execution
 from app.store import store
 
 
@@ -49,6 +51,14 @@ class PopulationCensusService(BaseModuleService):
             habitat_rows = self.find_module_entities("habitat_survey", "调查区域", region)
             if habitat_rows and habitat_rows[0].get("status") == "待调查":
                 return None, f"普查区域「{region}」的栖息地调查尚未开始，请先完成栖息地调查"
+            # 历史样区分片：校验现场凭据与实际接领人（以栖息地复查记录为准）
+            allowed, note = check_census_execution(
+                region, str(entry.get("备注说明", "")), str(entry.get("普查人", "")))
+            if allowed is False:
+                return None, note
+            entry["status"] = target
+            entry["pending"] = target not in ("已确认", "需重查")
+            return entry, f"{self.ENTITY}已{action}{note}"
 
         if action == "确认结果":
             if int(str(entry.get("目击数量", "0"))) == 0:

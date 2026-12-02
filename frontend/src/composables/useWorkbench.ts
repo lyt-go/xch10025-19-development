@@ -16,6 +16,8 @@ export const roleModules: Record<string, string[]> = {
   '李雪茹': ['species_register', 'tracking_device', 'behavior_observe', 'population_census', 'habitat_survey', 'patrol_record', 'threat_assessment', 'genetic_sample', 'public_education', 'cooperation_project', 'research_output'],
   '陈小东': ['species_register', 'habitat_survey', 'population_census', 'patrol_record', 'threat_assessment', 'public_education', 'data_analysis', 'research_output'],
   '王国栋': ['species_register', 'tracking_device', 'migration_track', 'behavior_observe', 'habitat_survey', 'population_census', 'patrol_record', 'threat_assessment', 'public_education', 'photo_archive', 'research_output', 'cooperation_project', 'annual_summary'],
+  '刘洋': ['habitat_survey', 'population_census'],
+  '扎西': ['habitat_survey', 'population_census'],
 }
 
 const linkMap: Record<string, { module: string; label: string }[]> = {

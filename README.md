@@ -11,12 +11,15 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/ResurveyLocateView.vue 历史样区复查定位
 │   ├── src/data/modules.ts              18个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/resurvey.py  历史样区复查定位接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
+│   ├── app/services/resurvey.py 样区拆分接领/进场/回执领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
 ├── .gitignore
@@ -75,3 +78,25 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 历史样区复查定位
+
+老普查样区拆分后（如原样区 → 北片/南片），种群普查可以从旧普查结果定位栖息地
+复查记录：找到原样区、筛选真实现场并取得样区接领凭据。前端入口为左侧导航
+「样区复查定位」（种群普查页也有直达链接），接口前缀 `/api/resurvey`：
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /api/resurvey/locate?census_id=&keyword=&section_no=` | 复查定位：旧普查记录 / 原样区旧名 / 分片新编号三个入口，都能查到分片真实位置及可办理的复查 |
+| `POST /api/resurvey/claim` | 取得样区接领凭据（预约）；多组可各持凭据，冲突时返回仍可接手的范围 |
+| `POST /api/resurvey/enter` | 栖息地工作台签进场；`receipt_ok=false` 模拟现场终端回执传输失败 |
+| `POST /api/resurvey/observe` | 按现场进场单开始观察；只有预约时观察也随凭据保留 |
+| `GET /api/resurvey/holder?section_no=` | 从栖息地的复查记录查得实际进场单位 |
+
+业务规则：
+
+- 历史数量仍归整块原样区（如 18 只），不复制成北、南各一份。
+- 同一分片只能有一个实际接领人（现场已批准进场）；另一组只能从原申请看到仍可接手的范围。
+- 缺现场凭据的分片（如南片）不能直接执行新普查；普查「执行普查」会按栖息地复查记录校验。
+- 回执传输失败不影响已批准进场：普查侧以栖息地复查记录为准，持原回执可续报已采到的记录。
+- 现场尚未批准进场、只有预约时，其他组可用新编号办理分片执行，已开始的观察不会被抹掉。

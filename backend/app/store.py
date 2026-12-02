@@ -26,6 +26,16 @@ class Store:
                     for name, rows in SEED_ROWS.items()
                 ],
             )
+            # 老库升级：把新增的种子行并入已有模块，只补缺失 id，不改动已有记录。
+            for name, seed_rows in SEED_ROWS.items():
+                existing = self.read(db, name)
+                known = {int(row.get("id", 0)) for row in existing}
+                missing = [row for row in seed_rows if int(row.get("id", 0)) not in known]
+                if missing:
+                    db.execute(
+                        "UPDATE modules SET records=? WHERE name=?",
+                        (json.dumps(existing + missing, ensure_ascii=False), name),
+                    )
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)

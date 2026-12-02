@@ -1,6 +1,14 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  OverviewResult,
+  PageResult,
+  ResurveyActionResult,
+  ResurveyHolderResult,
+  ResurveyLocateResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +74,56 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+/* ── 历史样区复查定位 ── */
+
+export async function locateResurvey(params: {
+  census_id?: string
+  keyword?: string
+  section_no?: string
+}): Promise<ResurveyLocateResult> {
+  const query = new URLSearchParams()
+  if (params.census_id) query.set('census_id', params.census_id)
+  if (params.keyword) query.set('keyword', params.keyword)
+  if (params.section_no) query.set('section_no', params.section_no)
+  const response = await request(`/api/resurvey/locate?${query}`)
+  return await response.json()
+}
+
+async function postResurvey(path: string, body: Record<string, unknown>): Promise<ResurveyActionResult> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(body) })
+  return await response.json()
+}
+
+export function claimSection(payload: {
+  group: string
+  section_no?: string
+  area?: string
+  section?: string
+  source?: string
+}): Promise<ResurveyActionResult> {
+  return postResurvey('/api/resurvey/claim', payload)
+}
+
+export function enterSection(payload: {
+  section_no: string
+  group: string
+  receipt_ok: boolean
+}): Promise<ResurveyActionResult> {
+  return postResurvey('/api/resurvey/enter', payload)
+}
+
+export function observeSection(payload: {
+  section_no: string
+  group: string
+}): Promise<ResurveyActionResult> {
+  return postResurvey('/api/resurvey/observe', payload)
+}
+
+export async function sectionHolder(sectionNo: string): Promise<ResurveyHolderResult> {
+  const query = new URLSearchParams({ section_no: sectionNo })
+  const response = await request(`/api/resurvey/holder?${query}`)
   return await response.json()
 }
